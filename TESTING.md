@@ -1,0 +1,3 @@
+# Teststand – nicht produktionsreif
+Statische Web-App über HTTPS hosten (z.B. Vercel, Framework Other). Supabase Publishable Key ist öffentlich; keine Service-Role-Schlüssel im Browser.
+Vor Einsatz: Projekt-URL und Schema verifizieren; alle drei Rollen mit Testkonten prüfen, insbesondere direkte REST-Zugriffe, Mandantentrennung, Chat, unveränderliche Abrechnungen. Tourplanung benötigt atomare RPC und Auswahlfelder statt IDs. GPS nur im Vordergrund; keine garantierte Kilometererfassung. DDD-Upload ist kein Parser. Navigation und Parkplatzdaten benötigen Anbieter. Spesenregeln, Mehrtagestouren, Feiertage und Doppelabrechnung fachlich prüfen. Keine echten personenbezogenen Daten vor Freigabe.
