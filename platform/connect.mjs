@@ -69,6 +69,9 @@ export async function synchronise({ binding, adapters, vault, store, now = Date.
       const record = { at: x.at }
       if (x.odometerM !== undefined)
         record.odometerM = metres = integer(x.odometerM, 'Kilometerstand', Number.MAX_SAFE_INTEGER, metres)
+      if (x.totalFuelMl !== undefined)
+        record.totalFuelMl = integer(x.totalFuelMl, 'Gesamtverbrauch', Number.MAX_SAFE_INTEGER)
+      if (['On', 'Off', 'Idle'].includes(x.engine)) record.engine = x.engine
       if (x.usedMl !== undefined) record.usedMl = integer(x.usedMl, 'Verbrauch')
       if (x.status !== undefined && ['moving', 'stopped', 'off', 'unknown'].includes(x.status))
         record.status = x.status
@@ -93,7 +96,9 @@ export async function synchronise({ binding, adapters, vault, store, now = Date.
       at: stamp,
       odometerM: metres,
     })
-    return ok === true ? { status: 'saved', count: records.length } : { status: 'conflict' }
+    return ok === true
+      ? { status: 'saved', count: records.length, more: items.more === true }
+      : { status: 'conflict' }
   } catch {
     return { status: 'unavailable' }
   }

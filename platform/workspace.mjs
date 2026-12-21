@@ -193,7 +193,7 @@ export async function renderTools(name, s, { el, field, btn, profile, db, get, s
             a,
           )
         el('p', 'Baujahr ' + (row.modelYear ?? 'offen') + ' · Achslasten offen · Leergewicht offen', a)
-        const link = el('a', 'Herstellerquelle ↗', a)
+        const link = el('a', 'Herstellerquelle öffnen', a)
         link.href = row.source
         link.target = '_blank'
         link.rel = 'noopener noreferrer'

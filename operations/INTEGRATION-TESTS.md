@@ -20,3 +20,9 @@ Der Entwicklungszweig führt den vorhandenen App-Stand von release-2.0 mit der P
 5. Bei Fehlern zuerst Zugriffe sperren und den letzten geprüften Worker samt Assets wiederherstellen. Keine unkontrollierte Datenbankrücksetzung. Änderungen seit der Sicherung sichern und eine geprüfte Vorwärtskorrektur oder Wiederherstellung im isolierten System durchführen.
 
 Keine Produktivdaten, Identifikatoren einzelner Kunden, PINs, GPS-Daten oder privaten Inhalte in die Build-Protokolle aufnehmen.
+
+## Samsara EU im Serverbetrieb
+
+Der nur lesende Adapter für den [Fahrzeugdatenstrom](https://developers.samsara.com/reference/getvehiclestatsfeed) verwendet den [EU-Endpunkt](https://developers.samsara.com/docs/multi-region-deployment-faq) und [Fortsetzungsmarken](https://developers.samsara.com/docs/vehicle-stats-feed). Nach schriftlicher Berechtigung und Prüfung des Zugriffsbereichs wird samsaraEU() in der serverseitigen Adapter-Map unter Samsara eingetragen. Das Secret muss zum hinterlegten Kunden, zum Anbieter und zur Fahrzeugzuordnung gehören. Keine Zugangsdaten im Browser oder Repository. Nur Leseberechtigung für Fahrzeugstatistiken vorsehen. Keine Freigabe für Standortdaten.
+
+Der Adapter übernimmt OBD-Kilometerstand in Metern, Motorzustand und kumulativen Kraftstoffzähler in Millilitern. Motor an ist kein Nachweis einer Fahrt. Der unverarbeitete Zähler ist kein verifizierter Streckenverbrauch. Transaktionen müssen Zuordnung und Revision beim Schreiben erneut prüfen. Pro Abruf nur eine Seite verarbeiten. Bei more=false mindestens fünf Sekunden warten. Bei Fehlern mit steigender Wartezeit wiederholen und Verantwortliche ohne Rohdaten benachrichtigen. Fehlende, alte oder zeitlich überlappende Daten, Zählertausch, Anbieterlimits und echte Exportformate im Realtest klären. Der Adapter ist nicht im laufenden Dienst registriert.

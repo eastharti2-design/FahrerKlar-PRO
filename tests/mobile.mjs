@@ -59,42 +59,59 @@ try {
     })
     await p.goto(origin)
     const button = (name) => p.getByRole('button', { name, exact: true })
+    const menu = async () => {
+      if (!(await p.locator('.menu[open]').count())) await p.locator('.menu summary').tap()
+    }
+    const go = async (name) => {
+      await menu()
+      await button(name).tap()
+      await p.getByRole('heading', { name, exact: true }).waitFor()
+    }
+    await go('Hilfe')
+    await p.getByText('Wie stoppe ich GPS?').tap()
+    await p.getByText('Tippe in den Tourdetails', { exact: false }).waitFor()
+    await p.evaluate(()=>window.scrollTo(0,0))
+    if (process.env.FK_SCREENSHOTS)
+      await p.screenshot({ path: process.env.FK_SCREENSHOTS + '/hilfe-' + role + '.png' })
+    await menu()
     const check = async () =>
       assert.ok(await p.locator('html').evaluate((x) => x.scrollWidth <= x.clientWidth))
-    await button('Kalender').tap()
+    await go('Kalender')
     await p.getByText('Für diesen Monat', { exact: false }).waitFor()
     await check()
+    await menu()
     assert.equal(await button('Abrechnung').count(), role === 'disponent' ? 0 : 1)
     assert.equal(await button('Chat').count(), role === 'spediteur' ? 0 : 1)
-    await button('Datenschutz').tap()
+    await go('Datenschutz')
     await button('Eigenen Auszug herunterladen').waitFor()
     await check()
+    await menu()
     assert.equal(await button('Kalkulation').count(), role === 'spediteur' ? 1 : 0)
     if (role === 'spediteur') {
-      await button('Fahrzeugdaten').tap()
+      await go('Fahrzeugdaten')
       await p.locator('input[type=search]').fill('Scania')
       await p.getByText('4 Varianten').waitFor()
+      if (process.env.FK_SCREENSHOTS)
+        await p.screenshot({ path: process.env.FK_SCREENSHOTS + '/katalog.png' })
       await check()
-      await button('EasyStart').tap()
+      await go('EasyStart')
       const files = [
         ['csv', 'Nr;Ort\n1;A\n1;B\n2;C'],
         ['xml', '<rows><r><id>1</id></r><r><id>1</id></r><r><id>2</id></r></rows>'],
       ]
       if (process.env.XLSX_FIXTURE) files.push(['xlsx', readFileSync(process.env.XLSX_FIXTURE)])
       for (const [type, raw] of files) {
-        await p
-          .locator('input[type=file]')
-          .setInputFiles({
-            name: 'sample.' + type,
-            mimeType: 'application/octet-stream',
-            buffer: Buffer.from(raw),
-          })
+        await p.locator('input[type=file]').setInputFiles({
+          name: 'sample.' + type,
+          mimeType: 'application/octet-stream',
+          buffer: Buffer.from(raw),
+        })
         await button('Vorschau prüfen').tap()
         await p.getByText('3 Zeilen · 1 mit Prüfhinweisen', { exact: false }).waitFor()
         await check()
         console.log('preview ok', type)
       }
-      await button('Kalkulation').tap()
+      await go('Kalkulation')
       await check()
       const values = [
         'Fahrzeug',
